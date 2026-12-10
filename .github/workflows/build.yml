@@ -20,18 +20,14 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Find and extract project
+      - name: Extract project
         run: |
-          ZIP_FILE=$(find . -type f -iname 'yapper-ai-source*.zip' -print -quit)
-
+          ZIP_FILE=$(find . -type f -iname 'yapper-ai.zip' -print -quit)
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Source ZIP not found!"
-            echo "Repository files:"
-            find . -maxdepth 4 -type f
+            echo "ZIP file not found!"
+            find . -maxdepth 3 -type f
             exit 1
           fi
-
-          echo "Found ZIP: $ZIP_FILE"
           unzip -q "$ZIP_FILE" -d .
 
       - name: Set up Gradle
@@ -47,3 +43,4 @@ jobs:
         with:
           name: yapper-ai-fabric-1.21.1
           path: yapper-ai/build/libs/*[!sources].jar
+          
