@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -19,8 +20,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Extract project
-        run: unzip -q yapper-ai-source.zip
+      - name: Find and extract project
+        run: |
+          ZIP_FILE=$(find . -type f -iname 'yapper-ai-source*.zip' -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Source ZIP not found!"
+            echo "Repository files:"
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+
+          echo "Found ZIP: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d .
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -35,4 +47,3 @@ jobs:
         with:
           name: yapper-ai-fabric-1.21.1
           path: yapper-ai/build/libs/*[!sources].jar
-          
